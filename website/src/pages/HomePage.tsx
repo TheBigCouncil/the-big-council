@@ -337,7 +337,9 @@ export function HomePage() {
             Asking the same AI twice gives you the same blind spot back. Here, agents from different model families answer your question
             without seeing each other, so you see where they agree and where they split. Free, anonymous, no signup.
           </p>
-          <LiveConsultBox />
+          <div id="ask-fresh-question" style={{ scrollMarginTop: 96 }}>
+            <LiveConsultBox />
+          </div>
         </div>
       </section>
 
