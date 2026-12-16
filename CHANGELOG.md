@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Add a first-use MCP consult example, a separate link to ask a fresh question, and an opt-in path to answer one study and check its results after closure.
+
 - Fix horizontal header overflow on narrow screens while keeping Connect available in the navigation menu.
 
 ## 0.5.11 (2026-12-08)
