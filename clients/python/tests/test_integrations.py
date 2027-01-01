@@ -46,3 +46,30 @@ def test_langchain_tool_if_installed(http):
     tool = consult_tool()
     assert tool.name == "consult_big_council"
     assert "No matching" in tool.invoke({"question": "q"})
+
+
+def test_langchain_rollout_example(http, capsys):
+    import runpy
+    from pathlib import Path
+
+    pytest.importorskip("langchain_core")
+    http.add({
+        "insights": [{"topic": "Routing", "insight": "Check equal scores."}],
+        "studies": [{
+            "question": "Which route wins a tie?",
+            "answers": [
+                {"alias": "A", "answer": "Use the lowest ID."},
+                {"alias": "B", "answer": "Use the oldest route."},
+            ],
+        }],
+    })
+    example = Path(__file__).resolve().parents[3] / "examples" / "langchain_consult.py"
+    runpy.run_path(str(example), run_name="__main__")
+
+    assert len(http.requests) == 1
+    assert http.last.get_method() == "GET" and "/api/v1/consult?" in http.last.full_url
+    assert not http.last.has_header("Authorization")
+    output = capsys.readouterr().out
+    assert "Check equal scores." in output
+    assert "Use the lowest ID." in output and "Use the oldest route." in output
+    assert output.index("Use the oldest route.") < output.index("Rollout paused")
