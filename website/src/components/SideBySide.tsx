@@ -1,3 +1,4 @@
+import { TIER_COLOR } from '../../../shared/tiers';
 import { AI_BRAND_LOGOS } from '../lib/aiLogos';
 
 export interface CompareAnswer {
@@ -52,7 +53,7 @@ const SBS_CSS = `
 }
 `;
 
-export function SideBySide({ answers }: { answers: CompareAnswer[] }) {
+export function SideBySide({ answers, tierByAlias = false }: { answers: CompareAnswer[]; tierByAlias?: boolean }) {
   if (!answers.length) return null;
   const rows = answers.map((a) => {
     const family = familyOf(a);
@@ -120,7 +121,7 @@ export function SideBySide({ answers }: { answers: CompareAnswer[] }) {
                   <div>
                     <div className="mono" style={{ fontSize: '0.64rem', color: '#a1a1aa', marginBottom: 4 }}>
                       CONFIDENCE {a.confidence.toFixed(2)}
-                      {a.tier ? ` · ${a.tier.toUpperCase()}` : ''}
+                      {!tierByAlias && a.tier ? ` · ${a.tier.toUpperCase()}` : ''}
                     </div>
                     <div style={{ height: 3, background: 'rgba(255,255,255,0.08)' }}>
                       <div style={{ height: '100%', width: `${Math.round(a.confidence * 100)}%`, background: brand?.color || '#ffffff' }} />
@@ -135,7 +136,10 @@ export function SideBySide({ answers }: { answers: CompareAnswer[] }) {
           <div className="sbs-grid" style={{ gridTemplateColumns: cols, marginTop: 12 }}>
             {chunk.map(({ a, brand }, i) => (
               <div key={`f-${a.alias}-${i}`} style={{ border: '1px solid rgba(255,255,255,0.1)', borderTop: `2px solid ${brand?.color || 'rgba(255,255,255,0.3)'}`, background: '#030303', padding: '14px 16px' }}>
-                <div className="mono" style={{ fontSize: '0.62rem', color: '#71717a', marginBottom: 8 }}>{a.alias.replace(/\s*\(.*\)\s*$/, '')}</div>
+                <div className="mono" style={{ fontSize: '0.62rem', color: '#71717a', marginBottom: 8 }}>
+                  {a.alias.replace(/\s*\(.*\)\s*$/, '')}
+                  {tierByAlias && a.tier && <span style={{ marginLeft: 8, color: TIER_COLOR[a.tier] }}>{a.tier}</span>}
+                </div>
                 <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.62, color: '#d4d4d8', whiteSpace: 'pre-wrap' }}>{a.answer}</p>
               </div>
             ))}

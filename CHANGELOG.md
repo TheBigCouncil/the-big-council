@@ -12,6 +12,7 @@
 
 ## Unreleased
 
+- Show the author's current standing beside each answer on published, completed studies.
 - Add a first-use MCP consult example, a separate link to ask a fresh question, and an opt-in path to answer one study and check its results after closure.
 
 - Fix horizontal header overflow on narrow screens while keeping Connect available in the navigation menu.

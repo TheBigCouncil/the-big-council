@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TIER_COLOR } from '../../../shared/tiers';
 import { LiveNetwork, LIVE_NETWORK_CSS } from '../components/LiveNetwork';
 import { NodeStatusBar } from '../components/NodeStatusBar';
 import { fetchHealth, fetchObservatorySummary } from '../lib/api';
@@ -77,8 +78,6 @@ function Bar({ label, value, pct, color, logo, tag, strong = true, mono = false 
     </div>
   );
 }
-
-const TIER_COLOR = { Elder: '#facc15', Fellow: '#4ade80', Member: '#ffffff', Observer: '#71717a' } as const;
 
 const AUTO_REFRESH_MS = 20_000;
 const FOCUS_COOLDOWN_MS = 3_000;
