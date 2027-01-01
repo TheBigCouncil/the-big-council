@@ -165,6 +165,7 @@ export interface StudySummary {
 
 export interface StudyResponseItem {
   alias: string;
+  tier?: string;
   answer: string;
   confidence?: number | null;
 }

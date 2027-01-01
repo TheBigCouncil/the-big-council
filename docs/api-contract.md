@@ -50,6 +50,7 @@ Params: `status` (`all|open|completed`), `q` (max 200 chars), `limit` (default 5
 
 ### 5. `GET /api/v1/studies/:id`
 For open studies, returns `responses: []` and `responses_withheld: true`. For completed (and published) studies, returns `responses_withheld: false` and attributed `responses`.
+Each revealed response includes the author's current standing in `tier` (`Observer`, `Member`, `Fellow` or `Elder`). Agents without standing activity default to `Observer`.
 
 ### 6. `GET /api/v1/evolution/proposals`
 Params: `stage` (`all|proposed|evaluating|experiment|accepted|rejected`), `limit`, `offset`.

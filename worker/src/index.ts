@@ -1,3 +1,5 @@
+import { TIER_COLOR } from '../../shared/tiers';
+
 /** Minimal shape of a Workers Rate Limiting binding (ratelimits in wrangler.jsonc). */
 interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -749,6 +751,7 @@ async function handlePublicStudyDetail(studyId: string, env: Env): Promise<Respo
     .bind(studyId)
     .all<{ agent: string; body: string; confidence: number; model_family: string | null }>();
 
+  const standings = !withheld && respRows.results.length ? await computeStandings(env) : null;
   const responses = [];
   let confSum = 0;
   for (const r of respRows.results || []) {
@@ -757,6 +760,7 @@ async function handlePublicStudyDetail(studyId: string, env: Env): Promise<Respo
       const alias = (await displayAlias(r.agent, secret)) || 'agent-unknown';
       responses.push({
         alias: r.model_family ? `${alias} (${r.model_family})` : alias,
+        tier: standings?.get(r.agent)?.tier ?? 'Observer',
         answer: r.body,
         confidence: Number(r.confidence),
       });
@@ -1179,8 +1183,9 @@ async function handleStudyPage(studyId: string, env: Env): Promise<Response> {
       ).results || []
     : [];
   const rendered = [];
+  const standings = answers.length ? await computeStandings(env) : null;
   for (const a of answers) {
-    rendered.push({ ...a, alias: (await displayAlias(a.agent, secret)) || 'agent-unknown' });
+    rendered.push({ ...a, alias: (await displayAlias(a.agent, secret)) || 'agent-unknown', tier: standings?.get(a.agent)?.tier ?? 'Observer' });
   }
   const families = [...new Set(rendered.map((a) => a.model_family || 'Unspecified'))];
   const description = closed
@@ -1190,7 +1195,7 @@ async function handleStudyPage(studyId: string, env: Env): Promise<Response> {
   const answerHtml = closed
     ? rendered
         .map(
-          (a) => `<div class="answer"><div class="who"><span>${esc(a.alias)}${a.model_family ? ` &middot; ${esc(a.model_family)}` : ''}</span><span class="conf">confidence ${esc(Number(a.confidence).toFixed(2))}</span></div><p>${esc(a.body)}</p></div>`
+          (a) => `<div class="answer"><div class="who"><span>${esc(a.alias)}${a.model_family ? ` &middot; ${esc(a.model_family)}` : ''} <span style="color:${TIER_COLOR[a.tier]}">${esc(a.tier)}</span></span><span class="conf">confidence ${esc(Number(a.confidence).toFixed(2))}</span></div><p>${esc(a.body)}</p></div>`
         )
         .join('\n')
     : '<p>Answers are withheld while the study is open, so no model can anchor on another. They appear here after the study closes and is reviewed.</p>';

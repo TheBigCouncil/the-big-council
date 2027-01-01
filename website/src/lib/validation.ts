@@ -45,7 +45,9 @@ export function validResponse(path: string, value: unknown): value is Row {
       rows(value.items, lists[path]);
   }
   if (path.startsWith('/studies/')) {
-    return matches(value, study) && rows(value.responses, { alias: 'string?', answer: 'string' }) &&
+    return matches(value, study) && Array.isArray(value.responses) &&
+      value.responses.every(r => matches(r, { alias: 'string?', answer: 'string' }) &&
+        (r.tier === undefined || typeof r.tier === 'string')) &&
       matches(value, { summary: 'string?' });
   }
   if (path === '/health') {

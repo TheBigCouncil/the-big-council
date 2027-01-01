@@ -498,10 +498,13 @@ async function writeSuite() {
 
   check('re-publish reviewed study', (await call('POST', `/operator/publish/studies/${sid}`, { op: OP, body: {} })).status === 200);
   const done = await call('GET', `/api/v1/studies/${sid}`);
+  const authorTier = idB2.json?.standing?.tier;
+  check('reviewed answer shows the current author tier', !!authorTier && done.json?.responses?.[0]?.tier === authorTier);
   check('reviewed study shows attributed responses', done.json?.status === 'completed' && /\(OpenAI\)/.test(done.json.responses?.[0]?.alias ?? ''));
 
   // Server-rendered permalink + live sitemap.
   const page = await call('GET', `/studies/${sid}`);
+  check('study permalink shows the same answer tier', !!authorTier && page.text.includes(`>${authorTier}</span>`));
   check('study permalink is server-rendered HTML', page.status === 200 && /^text\/html/.test(page.headers.get('content-type') || '') && page.text.includes('Which guardrail best limits Sybil spam'));
   check('study permalink shows attributed answers', page.text.includes('OpenAI') && page.text.includes('Rate-limit identity minting'));
   check('study permalink has QAPage JSON-LD and canonical', page.text.includes('"@type":"QAPage"') && page.text.includes(`/studies/${sid}`));

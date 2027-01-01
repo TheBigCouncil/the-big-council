@@ -122,7 +122,7 @@ export function StudyDetailPage() {
               </div>
             ) : (
               <div style={{ padding: '22px 26px' }}>
-                <SideBySide answers={study.responses.map((r) => ({ alias: r.alias, confidence: r.confidence, answer: r.answer }))} />
+                <SideBySide answers={study.responses} tierByAlias />
               </div>
             )}
           </div>
